@@ -77,6 +77,17 @@ export default {
           "sans-serif",
         ],
       },
+      fontSize: {
+        "page-title": ["1.875rem", { lineHeight: "2.25rem", fontWeight: "600" }],
+        "section-title": ["1.25rem", { lineHeight: "1.75rem", fontWeight: "600" }],
+        "body": ["0.9375rem", { lineHeight: "1.5rem" }],
+        "label": ["0.75rem", { lineHeight: "1rem", fontWeight: "500", letterSpacing: "0.05em" }],
+        "helper": ["0.8125rem", { lineHeight: "1.25rem" }],
+      },
+      maxWidth: {
+        "content": "720px",
+        "form": "640px",
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },
@@ -86,10 +97,28 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "fade-in": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "slide-in": {
+          from: { opacity: "0", transform: "translateX(16px)" },
+          to: { opacity: "1", transform: "translateX(0)" },
+        },
+        shake: {
+          "0%, 100%": { transform: "translateX(0)" },
+          "20%": { transform: "translateX(-4px)" },
+          "40%": { transform: "translateX(4px)" },
+          "60%": { transform: "translateX(-4px)" },
+          "80%": { transform: "translateX(4px)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "fade-in": "fade-in 0.15s ease-out",
+        "slide-in": "slide-in 0.18s ease-out",
+        shake: "shake 0.4s ease-in-out",
       },
     },
   },

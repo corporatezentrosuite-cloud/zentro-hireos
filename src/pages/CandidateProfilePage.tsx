@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Mail, Phone, MapPin, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useTenant } from "@/contexts/TenantContext";
 
 const candidateData = {
   name: "Priya Sharma",
@@ -38,13 +39,14 @@ const tabs = ["Evaluation", "Interview", "Timeline", "Notes"] as const;
 
 export default function CandidateProfilePage() {
   const { id } = useParams();
+  const { orgPath } = useTenant();
   const [activeTab, setActiveTab] = useState<typeof tabs[number]>("Evaluation");
 
   return (
     <>
       <TopBar title="Candidate Profile" />
       <main className="p-6">
-        <Link to="/candidates" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
+        <Link to={orgPath("/candidates")} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to candidates
         </Link>

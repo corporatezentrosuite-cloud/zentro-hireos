@@ -1,71 +1,47 @@
+import { useState } from "react";
 import { TopBar } from "@/components/TopBar";
 import { Button } from "@/components/ui/button";
-import { Plus, MoreHorizontal } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Plus, MoreHorizontal, Loader2, Briefcase } from "lucide-react";
 import { Link } from "react-router-dom";
-const jobs = [{
-  id: "1",
-  role: "Senior Backend Engineer",
-  department: "Engineering",
-  stage: "Active",
-  candidates: 42,
-  lastActivity: "2 min ago",
-  owner: "Sarah K."
-}, {
-  id: "2",
-  role: "Product Designer",
-  department: "Design",
-  stage: "Active",
-  candidates: 28,
-  lastActivity: "15 min ago",
-  owner: "James L."
-}, {
-  id: "3",
-  role: "Data Scientist",
-  department: "Data",
-  stage: "Active",
-  candidates: 31,
-  lastActivity: "1 hr ago",
-  owner: "Maria P."
-}, {
-  id: "4",
-  role: "Frontend Engineer",
-  department: "Engineering",
-  stage: "Screening",
-  candidates: 56,
-  lastActivity: "3 hr ago",
-  owner: "David R."
-}, {
-  id: "5",
-  role: "Product Manager",
-  department: "Product",
-  stage: "Active",
-  candidates: 19,
-  lastActivity: "5 hr ago",
-  owner: "Anna T."
-}, {
-  id: "6",
-  role: "DevOps Engineer",
-  department: "Engineering",
-  stage: "Paused",
-  candidates: 8,
-  lastActivity: "2 days ago",
-  owner: "Chris M."
-}, {
-  id: "7",
-  role: "Content Strategist",
-  department: "Marketing",
-  stage: "Active",
-  candidates: 14,
-  lastActivity: "6 hr ago",
-  owner: "Lisa W."
-}];
+import { useJobsWithCounts } from "@/hooks/use-jobs";
+import { formatDistanceToNow } from "date-fns";
+
+const statusColors: Record<string, string> = {
+  open: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
+  draft: "bg-gray-500/10 text-gray-600 border-gray-200",
+  paused: "bg-amber-500/10 text-amber-600 border-amber-200",
+  closed: "bg-red-500/10 text-red-600 border-red-200",
+};
+
 export default function JobsPage() {
-  return <>
+  const { data: jobs, isLoading } = useJobsWithCounts();
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filteredJobs = statusFilter === "all"
+    ? jobs
+    : jobs?.filter((j) => j.status === statusFilter);
+
+  return (
+    <>
       <TopBar title="Jobs" />
       <main className="p-6">
         <div className="flex items-center justify-between mb-6">
-          <div>
-            <p className="text-sm text-muted-foreground">{jobs.length} open positions</p>
+          <div className="flex items-center gap-4">
+            <p className="text-sm text-muted-foreground">
+              {filteredJobs?.length ?? 0} position{(filteredJobs?.length ?? 0) !== 1 ? "s" : ""}
+            </p>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-8 rounded-md border bg-background px-3 text-xs"
+            >
+              <option value="all">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="draft">Draft</option>
+              <option value="paused">Paused</option>
+              <option value="closed">Closed</option>
+            </select>
           </div>
           <Button size="sm" className="h-8 gap-1.5 text-xs">
             <Plus className="h-3.5 w-3.5" />
@@ -73,44 +49,69 @@ export default function JobsPage() {
           </Button>
         </div>
 
-        <div className="border">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b bg-secondary">
-                <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Role</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Department</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Stage</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Candidates</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Last Activity</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">RECRUITER</th>
-                <th className="w-10"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {jobs.map(job => <tr key={job.id} className="hover:bg-accent/50 transition-colors">
-                  <td className="px-4 py-3">
-                    <Link to={`/jobs/${job.id}`} className="text-sm font-medium hover:underline">
-                      {job.role}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-muted-foreground">{job.department}</td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex items-center text-xs font-medium ${job.stage === "Active" ? "text-foreground" : job.stage === "Paused" ? "text-muted-foreground" : "text-foreground"}`}>
-                      {job.stage}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-sm">{job.candidates}</td>
-                  <td className="px-4 py-3 text-sm text-muted-foreground">{job.lastActivity}</td>
-                  <td className="px-4 py-3 text-sm text-muted-foreground">{job.owner}</td>
-                  <td className="px-4 py-3">
-                    <button className="p-1 text-muted-foreground hover:text-foreground transition-colors">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </button>
-                  </td>
-                </tr>)}
-            </tbody>
-          </table>
-        </div>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12 border rounded-md">
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : !filteredJobs || filteredJobs.length === 0 ? (
+          <div className="border rounded-md p-12 text-center">
+            <Briefcase className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
+            <p className="text-sm text-muted-foreground">
+              {statusFilter === "all" ? "No jobs created yet." : `No ${statusFilter} jobs.`}
+            </p>
+          </div>
+        ) : (
+          <div className="border">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b bg-secondary">
+                  <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Role</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Department</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Status</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Candidates</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Location</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Updated</th>
+                  <th className="w-10"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {filteredJobs.map((job) => (
+                  <tr key={job.id} className="hover:bg-accent/50 transition-colors">
+                    <td className="px-4 py-3">
+                      <Link to={`/r/jobs/${job.id}`} className="text-sm font-medium hover:underline">
+                        {job.title}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-muted-foreground">
+                      {job.department || "—"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge variant="outline" className={`text-xs ${statusColors[job.status] || ""}`}>
+                        {job.status}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3 text-sm">{job.candidates_count}</td>
+                    <td className="px-4 py-3 text-sm text-muted-foreground">
+                      {job.location || "Remote"}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-muted-foreground">
+                      {formatDistanceToNow(new Date(job.updated_at), { addSuffix: true })}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Link
+                        to={`/r/jobs/${job.id}`}
+                        className="p-1 text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </main>
-    </>;
+    </>
+  );
 }

@@ -1,4 +1,4 @@
-# Welcome to your Lovable project
+# Zentro HireOS
 
 ## Project info
 
