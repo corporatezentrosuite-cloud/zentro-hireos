@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") || "re_3dRzwKN3_QKCS4HWmpjW6VdUCDpQKwu2H";
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 const RESEND_URL = "https://api.resend.com/emails";
 const APP_DOMAIN = Deno.env.get("APP_DOMAIN") || "localhost:8080";
 const APP_SCHEME = APP_DOMAIN.startsWith("localhost") ? "http" : "https";
@@ -169,7 +169,7 @@ Deno.serve(async (req: Request) => {
         Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: `${orgName} Hiring <onboarding@resend.dev>`,
+        from: `${orgName} Hiring <hiring@zentrosuite.com>`,
         to: [candidate.email],
         subject: `Interview Invitation: ${job.title} at ${orgName}`,
         html: emailHtml,
